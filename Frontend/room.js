@@ -2,7 +2,9 @@ const backend = "http://localhost:3000"
 const socket = io(backend)
 
 let autoSaveTimeout = null
+let codeSaveTimeout = null
 let canvasInit = false
+let currCanvas = null
 
 function stickyNoteData(){
     const stickyNotes = []
@@ -43,6 +45,27 @@ function autoSave(){
             )
 
             console.log("Data saved")
+        },500)
+    } catch (error) {
+        console.log(error)
+    }
+}
+
+function autoSaveCode(){
+    try {
+        clearTimeout(codeSaveTimeout)
+        codeSaveTimeout = setTimeout(async()=>{
+            const roomToken = localStorage.getItem("roomToken")
+            const codeArea = document.getElementById("code-editor")
+
+            const codeContent = codeArea.value
+            const language = document.getElementById("language-select").value
+
+            await axios.post(`${backend}/room/saveCode`,{codeContent,language},{
+                headers:{ authorization: roomToken}
+            })
+
+            console.log("Code saved successfully")
         },500)
     } catch (error) {
         console.log(error)
@@ -192,7 +215,11 @@ function setupWhiteboard(){
         ctx.lineCap = "round"
         ctx.lineJoin = "round"
 
-        ctx.drawImage(tempCanvas,0,0)
+        if(currCanvas){
+        ctx.drawImage(currCanvas,0,0)
+        }else{
+            ctx.drawImage(tempCanvas,0,0)
+        }
         if(!canvasInit){
             canvasInit = true
             getRoomId()
@@ -318,6 +345,7 @@ async function loadWhiteboard(){
             img.onload = ()=>{
                 ctx.clearRect(0,0,canvas.width,canvas.height)
                 ctx.drawImage(img,0,0)
+                currCanvas = img
             }
         }
 
@@ -345,6 +373,7 @@ async function getRoomId(){
         window.roomId = res.data.roomId
         socket.emit("joinRoom",window.roomId)
         loadWhiteboard()
+        loadCode()
         const roomIdDisplay = document.getElementById("room-id-display")
         roomIdDisplay.textContent = `Room: ${window.roomId}`
         const copyBtn = document.getElementById("copy-btn")
@@ -413,14 +442,43 @@ socket.on("receiveNotes",stickyNotes=>{
     })
 })
 
+socket.on("receiveCode",code=>{
+    const codeArea = document.getElementById("code-editor")
+    codeArea.value = code
+})
 
 
 
+
+
+function saveCode(){
+    const codeArea = document.getElementById("code-editor")
+
+    codeArea.addEventListener("input",(event)=>{
+        const code = event.target.value
+        socket.emit("sendCode",{roomId:window.roomId, code:code})
+        autoSaveCode()
+    })
+}
+
+async function loadCode(){
+    const codeArea = document.getElementById("code-editor")
+    const roomToken = localStorage.getItem("roomToken")
+
+    const res = await axios.get(`${backend}/room/loadCode`,{
+        headers:{authorization: roomToken}
+    })
+
+    const code = res.data.codeContent
+
+    codeArea.value = code
+}
 
 
 window.addEventListener("DOMContentLoaded",()=>{
     leaveRoom(),
     tabChange(),
     stickyNote(),
-    setupWhiteboard()
+    setupWhiteboard(),
+    saveCode()
 })

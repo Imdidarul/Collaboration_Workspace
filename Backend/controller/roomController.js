@@ -70,4 +70,52 @@ const returnRoomId = async(req,res)=>{
     }
 }
 
-module.exports = {createRoom, verifyRoom, returnRoomId}
+
+const saveCode = async(req,res)=>{
+    try {
+        const roomToken = req.headers["authorization"]
+        const extracted = JWT.verify(roomToken,process.env.JWT_SECRET_KEY)
+        const roomId = extracted.roomId
+        if(!roomId){
+            return res.status(404).send("Room id not found")
+        }
+        const room = await Room.findOne({roomId:roomId})
+
+        if(!room){
+            return res.status(404).send("Room not found")
+        }
+        const {codeContent, language} = req.body
+
+        room.codeContent = codeContent
+        room.language = language
+        await room.save()
+
+        res.status(200).send("Saved successfully")
+
+    } catch (error) {
+        console.log(error)
+        res.status(500).send("Serverside error")
+    }
+}
+
+
+const loadCode = async(req,res)=>{
+    try {
+        const roomToken = req.headers["authorization"]
+        const extracted = JWT.verify(roomToken,process.env.JWT_SECRET_KEY)
+        const roomId = extracted.roomId
+        if(!roomId){
+            return res.status(404).send("Room id not found")
+        }
+
+        const room = await Room.findOne({roomId:roomId})
+
+        const codeContent = room.codeContent
+        res.status(200).json({codeContent:codeContent})
+    } catch (error) {
+        console.log(error)
+        res.status(500).send("Serverside error")
+    }
+}
+
+module.exports = {createRoom, verifyRoom, returnRoomId,saveCode,loadCode}

@@ -10,4 +10,6 @@ router.get("/getRoomId",roomController.returnRoomId)
 router.post("/saveWhiteboard",whiteboardController.saveWhiteboard)
 router.get("/loadWhiteboard",whiteboardController.loadWhiteboard)
 
+router.post("/saveCode",roomController.saveCode)
+router.get("/loadCode",roomController.loadCode)
 module.exports = router
