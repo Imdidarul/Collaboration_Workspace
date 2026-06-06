@@ -1,5 +1,20 @@
 const backend = "http://localhost:3000"
 
+async function verify(){
+    const token = localStorage.getItem("Token")
+    if(!token){
+        window.location.href = "./login.html"
+    }
+
+    await axios.get(`${backend}/user/permit`,{headers:{authentication:token}}).then(()=>{
+        console.log("User verified")
+    }).catch(err=>{
+        console.log(error)
+        localStorage.clear()
+        window.location.href = "./login.html"
+    })
+}
+
 
 function handleformsubmit(event){
     event.preventDefault()
@@ -9,8 +24,10 @@ function handleformsubmit(event){
         password: document.getElementById("password").value,
         language: document.getElementById("language").value
     }
-
-    axios.post(`${backend}/room/createRoom`, roomDetails)
+    const token = localStorage.getItem("Token")
+    axios.post(`${backend}/room/createRoom`, roomDetails,{
+        headers:{authentication:token}
+    })
     .then(res=>{
         console.log(res)
         localStorage.setItem("roomToken", res.data.roomToken)
@@ -20,3 +37,8 @@ function handleformsubmit(event){
         alert("Something went wrong")
     })
 }
+
+
+window.addEventListener("DOMContentLoaded",()=>{
+    verify()
+})

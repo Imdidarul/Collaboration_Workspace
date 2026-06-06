@@ -36,11 +36,12 @@
                 const stickyNotes = stickyNoteData()
                 
                 const roomToken = localStorage.getItem("roomToken")
+                const token = localStorage.getItem("Token")
         
                 await axios.post(`${backend}/room/saveWhiteboard`,{
                     canvasMemory:canvasMemory, stickyNotes:stickyNotes
                 },{
-                    headers:{authorization: roomToken}
+                    headers:{authorization: roomToken,authentication: token}
                 }
                 )
 
@@ -60,9 +61,10 @@
 
                 const codeContent = codeArea.value
                 const language = document.getElementById("language-select").value
+                const token = localStorage.getItem("Token")
 
                 await axios.post(`${backend}/room/saveCode`,{codeContent,language},{
-                    headers:{ authorization: roomToken}
+                    headers:{ authorization: roomToken,authentication: token}
                 })
 
                 console.log("Code saved successfully")
@@ -330,9 +332,10 @@
             const roomToken = localStorage.getItem("roomToken")
             const canvas = document.getElementById("whiteboard-canvas")
             const ctx = canvas.getContext("2d")
+            const token = localStorage.getItem("Token")
 
             const res = await axios.get(`${backend}/room/loadWhiteboard`,{
-                headers: {authorization:  roomToken}
+                headers: {authorization:  roomToken,authentication: token}
             })
 
             const whiteboard = res.data.whiteboard
@@ -368,7 +371,8 @@
                 window.location.href = "./signinRoom.html"
                 return
             }
-            const res = await axios.get(`${backend}/room/getRoomId`,{headers: {authorization: roomToken}})
+            const token = localStorage.getItem("Token")
+            const res = await axios.get(`${backend}/room/getRoomId`,{headers: {authorization: roomToken,authentication: token}})
             // console.log(res)
             window.roomId = res.data.roomId
             socket.emit("joinRoom",window.roomId)
@@ -470,9 +474,9 @@
     async function loadCode(){
         const codeArea = document.getElementById("code-editor")
         const roomToken = localStorage.getItem("roomToken")
-
+        const token = localStorage.getItem("Token")
         const res = await axios.get(`${backend}/room/loadCode`,{
-            headers:{authorization: roomToken}
+            headers:{authorization: roomToken,authentication:token}
         })
 
         const code = res.data.codeContent
@@ -480,8 +484,22 @@
         codeArea.value = code
     }
 
-
+    async function verify(){
+        const token = localStorage.getItem("Token")
+        if(!token){
+            window.location.href = "./login.html"
+        }
+    
+        await axios.get(`${backend}/user/permit`,{headers:{authentication:token}}).then(()=>{
+            console.log("User verified")
+        }).catch(err=>{
+            console.log(error)
+            localStorage.clear()
+            window.location.href = "./login.html"
+        })
+    }
     window.addEventListener("DOMContentLoaded",()=>{
+        verify(),
         leaveRoom(),
         tabChange(),
         stickyNote(),

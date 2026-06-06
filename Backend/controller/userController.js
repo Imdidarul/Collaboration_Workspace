@@ -50,4 +50,20 @@ const verifyUser = async(req,res)=>{
     }
 }
 
-module.exports = {addUser, verifyUser}
+const permit = async(req,res)=>{
+    try {
+        const token = req.headers["authentication"]
+        const extracted = JWT.verify(token,process.env.JWT_SECRET_KEY)
+        const userId = extracted.userId
+        const user = await User.findById({_id:userId})
+        if(user){
+            res.status(200).send("User found")
+        }else{
+            res.status(404).send("User not found")
+        }
+    } catch (error) {
+        res.status(500).send("Server side error")
+    }
+}
+
+module.exports = {addUser, verifyUser,permit}
