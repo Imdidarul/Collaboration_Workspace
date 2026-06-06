@@ -43,7 +43,7 @@ const verifyUser = async(req,res)=>{
             return res.status(401).send("Password mismatch")
         }
 
-        res.status(200).json({message:"User logged in successfully", token:generateToken(user._id)})
+        res.status(200).json({message:"User logged in successfully", token:generateToken(user._id),userName:user.userName})
     } catch (error) {
         console.log(error)
         res.status(500).send("Server side error")

@@ -178,6 +178,84 @@ body {
     cursor: pointer;
 }
 
+
+/* --- Optimized Floating Active Users Dropdown Menu --- */
+.usersBar {
+    position: relative; /* Context parent for the dropdown card */
+    background: #1e293b;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #334155;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s ease;
+}
+
+.usersBar:hover {
+    background: #0f172a;
+}
+
+/* Custom indicator style to reveal user counts */
+.usersBar h3 {
+    font-size: 0.9rem;
+    color: #94a3b8;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.usersBar h3::after {
+    content: '\f107'; /* FontAwesome Chevron Down */
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    font-size: 0.8rem;
+    margin-left: 4px;
+    color: #64748b;
+}
+
+/* Floating overlay drop menu values */
+#usersList {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    min-width: 180px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    padding: 8px;
+    list-style: none;
+    margin: 0;
+    z-index: 100;
+    
+    /* Hidden by default, toggled via Javascript class attributes */
+    display: none; 
+}
+
+/* Toggle menu presence helper */
+.usersBar.open #usersList {
+    display: block;
+}
+
+.user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #0f172a;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: #e2e8f0;
+    margin-bottom: 4px;
+}
+
+.user:last-child {
+    margin-bottom: 0;
+}
 .canvas-wrapper {
     flex: 1;
     position: relative;

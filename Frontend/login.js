@@ -12,6 +12,7 @@ function handleformsubmit(event){
         console.log(res)
         alert("User logged in successfully")
         localStorage.setItem("Token", res.data.token)
+        localStorage.setItem("userName",res.data.userName)
         window.location.href = "./createRoom.html"
     }).catch(err=>{
         console.log(err)

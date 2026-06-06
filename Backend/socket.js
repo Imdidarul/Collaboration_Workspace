@@ -3,6 +3,8 @@ const {Server} = require("socket.io")
 
 let io
 
+const roomUsers = {};
+
 const initsocket = server=>{
     io = new Server(server,{
         cors:{
@@ -14,9 +16,19 @@ const initsocket = server=>{
         console.log(`User connected:${socket.id}`)
         
         
-        socket.on("joinRoom",roomId=>{
+        socket.on("joinRoom",({roomId,userName})=>{
             socket.join(roomId)
             console.log(`${socket.id} joined room:${roomId}`)
+
+            socket.roomId = roomId
+            socket.userName = userName
+
+            if(!roomUsers[roomId]){
+                roomUsers[roomId] = {}
+            }
+            roomUsers[roomId][socket.id] = userName
+            const activeUsers = Object.values(roomUsers[roomId])
+            io.to(roomId).emit("roomUsers",activeUsers)
         })
 
         socket.on("sendCanvas",data=>{
@@ -33,6 +45,17 @@ const initsocket = server=>{
 
         socket.on("disconnect",()=>{
             console.log("User disconnected")
+            const {roomId, id} = socket
+            if (roomId && roomUsers[roomId] && roomUsers[roomId][id]) {
+                const disconnectedUser = roomUsers[roomId][id];
+                delete roomUsers[roomId][id];
+                if (Object.keys(roomUsers[roomId]).length === 0) {
+                    delete roomUsers[roomId];
+                } else {
+                    const updatedUsersList = Object.values(roomUsers[roomId]);
+                    io.to(roomId).emit("roomUsers", updatedUsersList);
+                }
+            }
         })
     })
     return io

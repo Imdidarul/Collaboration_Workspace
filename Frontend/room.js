@@ -6,6 +6,22 @@
     let canvasInit = false
     let currCanvas = null
 
+
+
+    function userDropdown(){
+        const dropdown = document.getElementById("userDropdown")
+
+        if(dropdown){
+            dropdown.addEventListener("click",e=>{
+                e.stopPropagation()
+                dropdown.classList.toggle("open")
+            })
+        }
+        window.addEventListener("click",()=>{
+            dropdown.classList.remove("open")
+        })
+    }
+
     function stickyNoteData(){
         const stickyNotes = []
         const notes = document.querySelectorAll(".sticky-note")
@@ -367,15 +383,19 @@
     async function getRoomId(){
         try {
             const roomToken = localStorage.getItem("roomToken")
-            if(!roomToken){
+            const userName = localStorage.getItem("userName")
+
+            if(!roomToken || !userName){
                 window.location.href = "./signinRoom.html"
                 return
             }
+
+
             const token = localStorage.getItem("Token")
             const res = await axios.get(`${backend}/room/getRoomId`,{headers: {authorization: roomToken,authentication: token}})
             // console.log(res)
             window.roomId = res.data.roomId
-            socket.emit("joinRoom",window.roomId)
+            socket.emit("joinRoom",{roomId: window.roomId,userName:userName})
             loadWhiteboard()
             loadCode()
             const roomIdDisplay = document.getElementById("room-id-display")
@@ -394,6 +414,23 @@
         } catch (error) {
             console.log(error)
         }
+    }
+
+    function renderUsers(users){
+        const usersList = document.getElementById("usersList")
+        const dropdown = document.querySelector("#userDropdown h3")
+
+        usersList.innerHTML = ""
+
+        dropdown.innerHTML = `Active Users: ${users.length}`
+
+        users.forEach(user=>{
+            const li = document.createElement("li")
+            li.classList.add("user")
+
+            li.innerHTML = `<i class="fa-regular fa-user"></i> ${user}`
+            usersList.appendChild(li)
+        })
     }
 
 
@@ -458,6 +495,11 @@
     })
 
 
+    socket.on("roomUsers",(activeUsers)=>{
+        renderUsers(activeUsers)
+    })
+
+
 
 
 
@@ -500,6 +542,7 @@
     }
     window.addEventListener("DOMContentLoaded",()=>{
         verify(),
+        userDropdown(),
         leaveRoom(),
         tabChange(),
         stickyNote(),
